@@ -51,3 +51,8 @@ maps that hash back to the real path when the button is tapped.
 Titles and links are HTML-escaped before rendering, and long category
 listings are split across multiple messages rather than being rejected for
 exceeding Telegram's 4096-character limit.
+
+## Deployment
+
+See [DEPLOY.md](DEPLOY.md) for a step-by-step Oracle Cloud Always Free setup
+(systemd unit included in `deploy/`).
