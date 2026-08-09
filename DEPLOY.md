@@ -221,3 +221,7 @@ resources by accident.
 | `📁 File repository is currently empty` | `file_index.json` is missing, unreadable, or not a JSON object. |
 | Service restarting in a loop | `journalctl -u tesauilmsbot -n 50`. After 10 failures in 5 minutes systemd stops trying; clear with `systemctl reset-failed tesauilmsbot`. |
 | Buttons do nothing | Menu built before an index change. Send `/start` for a fresh one. |
+| `Shape ... is not valid for image ...` at launch | Architecture mismatch — an aarch64 image with an x86 shape, or the reverse. Choose the shape first, then the image; the picker filters by the selected shape. |
+
+The bot itself is architecture-agnostic: every dependency is pure Python, so
+ARM (`A1.Flex`) and x86 (`E2.1.Micro`) both work with nothing to compile.
