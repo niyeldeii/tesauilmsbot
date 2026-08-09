@@ -1,0 +1,66 @@
+{
+  "100_Level": {
+    "First_Semester": {
+      "CSC101 Introduction to Computing": {
+        "Lecture Notes": [
+          {
+            "title": "Week 1 — What is a Computer?",
+            "link": "https://example.com/csc101/week1.pdf"
+          },
+          {
+            "title": "Week 2 — Number Systems",
+            "link": "https://example.com/csc101/week2.pdf"
+          }
+        ],
+        "Past Questions": [
+          {
+            "title": "CSC101 2023/2024 Exam",
+            "link": "https://example.com/csc101/pq-2023.pdf"
+          }
+        ]
+      },
+      "MTH101 Elementary Mathematics I": {
+        "Lecture Notes": [
+          {
+            "title": "Sets, Logic & Number Systems",
+            "link": "https://example.com/mth101/notes.pdf"
+          }
+        ],
+        "Textbooks": [
+          {
+            "title": "Schaum's Outline of College Algebra",
+            "link": "https://example.com/mth101/schaums.pdf"
+          }
+        ]
+      }
+    },
+    "Second_Semester": {
+      "CSC102 Problem Solving": {
+        "Lecture Notes": [
+          {
+            "title": "Algorithms & Flowcharts",
+            "link": "https://example.com/csc102/algorithms.pdf"
+          }
+        ]
+      }
+    }
+  },
+  "200_Level": {
+    "First_Semester": {
+      "CSC201 Computer Programming I": {
+        "Lecture Notes": [
+          {
+            "title": "Introduction to Python",
+            "link": "https://example.com/csc201/python-intro.pdf"
+          }
+        ],
+        "Past Questions": [
+          {
+            "title": "CSC201 2022/2023 Exam",
+            "link": "https://example.com/csc201/pq-2022.pdf"
+          }
+        ]
+      }
+    }
+  }
+}
