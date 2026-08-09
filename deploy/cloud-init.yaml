@@ -1,0 +1,36 @@
+#cloud-config
+# Paste this into "Initialization script" when creating the Oracle Cloud
+# instance. Targets Oracle Linux 9 (the OCI default image).
+#
+# It installs the bot and enables the service, but does NOT start it — the
+# token is deliberately left as a placeholder so it never sits in instance
+# metadata. Set the real token over SSH afterwards, then start the service.
+
+package_update: true
+
+packages:
+  - git
+  - python3.12
+  - python3.12-pip
+
+write_files:
+  - path: /etc/tesauilmsbot.env
+    permissions: '0600'
+    owner: 'root:root'
+    content: |
+      BOT_TOKEN=REPLACE_ME
+
+runcmd:
+  - [git, clone, 'https://github.com/niyeldeii/tesauilmsbot.git', /opt/tesauilmsbot]
+  - [useradd, --system, --shell, /usr/sbin/nologin, --home-dir, /opt/tesauilmsbot, botuser]
+  - [chown, -R, 'botuser:botuser', /opt/tesauilmsbot]
+  - [sudo, -u, botuser, python3.12, -m, venv, /opt/tesauilmsbot/.venv]
+  - [sudo, -u, botuser, /opt/tesauilmsbot/.venv/bin/pip, install, --no-cache-dir, -r, /opt/tesauilmsbot/requirements.txt]
+  - [install, -m, '644', -o, root, -g, root, /opt/tesauilmsbot/deploy/tesauilmsbot.service, /etc/systemd/system/tesauilmsbot.service]
+  # Oracle Linux runs SELinux enforcing; a unit copied out of /opt keeps the
+  # wrong label and systemd will refuse to load it without this.
+  - [restorecon, -v, /etc/systemd/system/tesauilmsbot.service]
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, tesauilmsbot]
+
+final_message: "tesauilmsbot installed. Set BOT_TOKEN in /etc/tesauilmsbot.env, then: systemctl start tesauilmsbot"

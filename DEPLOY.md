@@ -22,12 +22,27 @@ charged, and the account stays on the free tier until you explicitly upgrade.
 
 **Compute → Instances → Create instance**
 
-- **Image:** Ubuntu 24.04 (Canonical)
+- **Image:** Oracle Linux 9 (the OCI default) or Ubuntu 24.04 — both work; the
+  commands below cover each
 - **Shape:** `VM.Standard.A1.Flex` (ARM), 1 OCPU / 6 GB — well inside the free
-  4 OCPU / 24 GB allowance
+  4 OCPU / 24 GB allowance. `VM.Standard.E2.1.Micro` (1 GB) is also Always
+  Free and plenty for this bot
 - **Networking:** accept the default VCN with a public subnet
 - **SSH keys:** upload your public key, or let Oracle generate one and
   **download the private key before leaving the page** — it is not shown again
+
+Under **Advanced options**:
+
+- **Capacity type: On-demand.** Not Preemptible — that lets Oracle reclaim the
+  instance at any moment, which would take the bot offline without warning.
+- **Restore instance lifecycle state after infrastructure maintenance:
+  enabled**, so the instance comes back *running* after Oracle maintenance
+  rather than sitting stopped.
+- **Live migration:** leave on the default.
+- **Require an authorization header (IMDSv2):** safe to enable. The bot never
+  reads instance metadata, and it blocks a class of metadata-theft attacks.
+- Dedicated host, capacity reservation, and compute cluster are all paid
+  features — leave them alone.
 
 If you get **"Out of host capacity"** — very common for ARM shapes in
 Amsterdam and Frankfurt — switch the shape to `VM.Standard.E2.1.Micro` (AMD,
@@ -37,23 +52,43 @@ bot. Retrying A1 at off-peak hours sometimes works, but don't wait on it.
 Leave the security list alone. Polling needs outbound only, and the default
 already allows that.
 
+### Optional: let cloud-init do the install
+
+Paste [`deploy/cloud-init.yaml`](deploy/cloud-init.yaml) into **Initialization
+script → Paste cloud-init script**. It installs everything and enables the
+service on first boot, so you only need steps 3, 5 and 6 afterwards. It leaves
+the token as a placeholder on purpose — anything baked into the init script is
+readable from instance metadata later.
+
 ## 3. Connect
+
+The default user depends on the image: `opc` on Oracle Linux, `ubuntu` on
+Ubuntu.
 
 ```bash
 chmod 600 ~/Downloads/ssh-key.key
-ssh -i ~/Downloads/ssh-key.key ubuntu@<PUBLIC_IP>
+ssh -i ~/Downloads/ssh-key.key opc@<PUBLIC_IP>
 ```
 
 ## 4. Install
 
+Oracle Linux 9 ships Python 3.9 as `python3`; install 3.12 rather than relying
+on it.
+
 ```bash
-sudo apt update && sudo apt install -y git python3-venv
+# --- Oracle Linux 9 ---
+sudo dnf install -y git python3.12 python3.12-pip
+PY=python3.12
+
+# --- Ubuntu 24.04 ---
+# sudo apt update && sudo apt install -y git python3-venv
+# PY=python3
 
 sudo git clone https://github.com/niyeldeii/tesauilmsbot.git /opt/tesauilmsbot
 sudo useradd --system --shell /usr/sbin/nologin --home-dir /opt/tesauilmsbot botuser
 sudo chown -R botuser:botuser /opt/tesauilmsbot
 
-sudo -u botuser python3 -m venv /opt/tesauilmsbot/.venv
+sudo -u botuser $PY -m venv /opt/tesauilmsbot/.venv
 sudo -u botuser /opt/tesauilmsbot/.venv/bin/pip install -r /opt/tesauilmsbot/requirements.txt
 ```
 
@@ -73,11 +108,16 @@ permission to read your token.
 ## 6. Start it
 
 ```bash
-sudo cp /opt/tesauilmsbot/deploy/tesauilmsbot.service /etc/systemd/system/
+sudo install -m 644 /opt/tesauilmsbot/deploy/tesauilmsbot.service /etc/systemd/system/
+sudo restorecon -v /etc/systemd/system/tesauilmsbot.service   # Oracle Linux only
 sudo systemctl daemon-reload
 sudo systemctl enable --now tesauilmsbot
 systemctl status tesauilmsbot
 ```
+
+On Oracle Linux, SELinux runs enforcing. A unit file copied out of `/opt`
+inherits the wrong label and systemd will refuse to load it — `restorecon`
+fixes that. (`restorecon` doesn't exist on Ubuntu; skip it there.)
 
 Watch it come up:
 
