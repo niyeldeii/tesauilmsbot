@@ -151,6 +151,35 @@ sudo -u botuser git -C /opt/tesauilmsbot pull
 sudo systemctl restart tesauilmsbot
 ```
 
+## Security
+
+**Shielded instance and confidential computing: leave both off.** They defend
+the boot chain and encrypt memory in use — threat models for regulated data on
+untrusted hardware, not for a bot serving public links. Confidential computing
+isn't supported on `E2.1.Micro` anyway, and enabling shielded instance freezes
+the instance's settings, so you could no longer change shape afterwards.
+
+What actually matters here is already in place: no inbound ports, the token in
+a root-owned `0600` file that the bot's own user cannot read, and an
+unprivileged service under systemd's `ProtectSystem=strict`.
+
+The real gap is unpatched packages. Turn on automatic security updates:
+
+```bash
+# --- Oracle Linux 9 ---
+sudo dnf install -y dnf-automatic
+sudo sed -i 's/^upgrade_type = .*/upgrade_type = security/; s/^apply_updates = .*/apply_updates = yes/' \
+  /etc/dnf/automatic.conf
+sudo systemctl enable --now dnf-automatic.timer
+
+# --- Ubuntu ---
+# sudo apt install -y unattended-upgrades
+# sudo dpkg-reconfigure -plow unattended-upgrades
+```
+
+Kernel updates still need a reboot to take effect. That's safe to do whenever —
+the service is enabled, so the bot comes back on its own.
+
 ## Keeping the free instance alive
 
 Oracle reclaims Always Free compute that looks idle for 7+ days. A polling bot
