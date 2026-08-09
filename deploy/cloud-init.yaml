@@ -21,7 +21,7 @@ write_files:
       BOT_TOKEN=REPLACE_ME
 
 runcmd:
-  - [git, clone, 'https://github.com/niyeldeii/tesauilmsbot.git', /opt/tesauilmsbot]
+  - [git, clone, --branch, main, --depth, '1', 'https://github.com/niyeldeii/tesauilmsbot.git', /opt/tesauilmsbot]
   - [useradd, --system, --shell, /usr/sbin/nologin, --home-dir, /opt/tesauilmsbot, botuser]
   - [chown, -R, 'botuser:botuser', /opt/tesauilmsbot]
   - [sudo, -u, botuser, python3.12, -m, venv, /opt/tesauilmsbot/.venv]

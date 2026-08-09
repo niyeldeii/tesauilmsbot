@@ -108,7 +108,7 @@ PY=python3.12
 # sudo apt update && sudo apt install -y git python3-venv
 # PY=python3
 
-sudo git clone https://github.com/niyeldeii/tesauilmsbot.git /opt/tesauilmsbot
+sudo git clone -b main https://github.com/niyeldeii/tesauilmsbot.git /opt/tesauilmsbot
 sudo useradd --system --shell /usr/sbin/nologin --home-dir /opt/tesauilmsbot botuser
 sudo chown -R botuser:botuser /opt/tesauilmsbot
 
