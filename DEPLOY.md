@@ -27,9 +27,31 @@ charged, and the account stays on the free tier until you explicitly upgrade.
 - **Shape:** `VM.Standard.A1.Flex` (ARM), 1 OCPU / 6 GB — well inside the free
   4 OCPU / 24 GB allowance. `VM.Standard.E2.1.Micro` (1 GB) is also Always
   Free and plenty for this bot
-- **Networking:** accept the default VCN with a public subnet
-- **SSH keys:** upload your public key, or let Oracle generate one and
-  **download the private key before leaving the page** — it is not shown again
+- **Networking:** **Create new virtual cloud network** and **Create new public
+  subnet**. On a fresh tenancy there is no VCN to select, and the instance
+  cannot launch without a subnet. Creating the VCN here also creates the
+  internet gateway and route rules.
+- **Public IPv4:** automatically assign. Leave private IPv4 on automatic and
+  skip IPv6.
+
+The public IP is only so *you* can reach the box over SSH — the bot dials out
+to Telegram and nothing on the internet ever connects to it. A private subnet
+behind a NAT gateway would work too and is stricter, but then you need OCI
+Bastion for shell access.
+
+### SSH keys
+
+Generate the key locally rather than letting Oracle mint one, so the private
+half never leaves your machine:
+
+```bash
+ssh-keygen -t ed25519 -C "tesauilmsbot" -f ~/.ssh/tesauilmsbot
+cat ~/.ssh/tesauilmsbot.pub
+```
+
+Choose **Paste public key** and paste that. If you do use Oracle's generator,
+download the private key before leaving the page — it is not shown again, and
+there is no password login to fall back on.
 
 Under **Advanced options**:
 
@@ -66,9 +88,11 @@ The default user depends on the image: `opc` on Oracle Linux, `ubuntu` on
 Ubuntu.
 
 ```bash
-chmod 600 ~/Downloads/ssh-key.key
-ssh -i ~/Downloads/ssh-key.key opc@<PUBLIC_IP>
+ssh -i ~/.ssh/tesauilmsbot opc@<PUBLIC_IP>
 ```
+
+If you downloaded a key from Oracle instead, `chmod 600` it first — SSH
+refuses to use a key that others can read.
 
 ## 4. Install
 
